@@ -1,0 +1,36 @@
+// 본당 화면의 음악 재생과 효과음. 효과음은 그 자리에서 만들어 쓴다.
+const SR=44100;
+const LISTS={lobby:['soft','mid','g3'],soft:['soft','mid'],final:['final']};
+export class Snd{
+  constructor(){this.ctx=null;this.b={};this.m={};this.cur=null;this.want=null;this.off=false;this.ready=false}
+  async unlock(){if(this.ctx)return this.ctx.resume();const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C({latencyHint:'interactive'});await Promise.race([this.ctx.resume(),new Promise(r=>setTimeout(r,600))]);this.out=this.ctx.createGain();this.out.gain.value=this.off?0:1;const cp=this.ctx.createDynamicsCompressor();cp.threshold.value=-10;cp.ratio.value=4;this.out.connect(cp);cp.connect(this.ctx.destination);this.ready=true;this.make().catch(e=>console.warn(e))}
+  mute(v){this.off=!!v;if(this.out)this.out.gain.setTargetAtTime(v?0:1,this.ctx.currentTime,.08);for(const k in this.m)this.m[k].muted=this.off}
+  // 음악은 시작 전에 통째로 받아 둔다. 도중에 인터넷이 끊겨도 소리는 이어진다.
+  mk(n){const a=new Audio();a.preload='auto';a.muted=this.off;a._v=0;return this.m[n]=a}
+  el(n){const a=this.m[n]||this.mk(n);if(!a._p){const f=(window.BWA||{})[`m/${n}.mp3`]||`m/${n}.mp3`;a._p=window.BW_DEMO?Promise.resolve().then(()=>{a.src=f;a._ok=1}):fetch(f).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{a.src=URL.createObjectURL(b.type?b:new Blob([b],{type:'audio/mpeg'}));a._ok=1}).catch(()=>{a.src=f;a._ok=1})}return a}
+  prime(){const n=800,v=new Uint8Array(44+n).fill(128),d=new DataView(v.buffer),w=(o,s)=>[...s].forEach((c,i)=>v[o+i]=c.charCodeAt(0));w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);const u=URL.createObjectURL(new Blob([v],{type:'audio/wav'}));for(const k of ['final','soft','mid','g3','fall','joy','drawL','drawS']){if(this.m[k])continue;const a=this.mk(k);a.src=u;const p=a.play();p&&p.then(()=>{if(!a._ok)a.pause()}).catch(()=>{})}}
+  async preload(l){for(const n of l)await this.el(n)._p}
+  music(n,o={}){this.want=[n,o];if(!this.ready)return;const v=o.v??.7;if(this.key===n&&!o.cut&&this.cur&&!this.cur.ended){this.vol=v;this.fade(this.cur,v,700);if(this.cur.paused)this.cur.play().catch(()=>{});return}
+    if(o.keep&&this.key==='fall'&&this.cur&&!this.cur.ended)return; // 무너질 때 시작한 곡이 이어지는 동안은 그대로 둔다
+    this.key=n;this.vol=v;const L=LISTS[n]&&LISTS[n].filter(x=>!window.BWA||BWA[`m/${x}.mp3`]);this.play(L?L[0]:n,!!o.cut,L?0:-1)}
+  async play(name,cut,i){const a=this.el(name),old=this.cur,key=this.key;if(old&&old!==a)this.fade(old,0,cut?160:900,()=>old.pause());this.cur=a;if(!a._ok)await a._p;if(this.cur!==a||this.key!==key)return;clearInterval(a._f);try{a.currentTime=0}catch(e){}a._v=cut?this.vol:0;a.volume=a._v;a.onended=()=>{if(this.cur!==a||this.key!==key)return;if(i>=0){const L=LISTS[key].filter(x=>!window.BWA||BWA[`m/${x}.mp3`]),j=(i+1)%L.length;this.play(L[j],false,j)}else if(key==='fall'||key==='joy')this.music('soft',{v:.42})};a.play().then(()=>{if(!cut)this.fade(a,this.vol,900)}).catch(()=>{})}
+  fade(a,to,ms,done){clearInterval(a._f);const f=a.volume,t=performance.now();a._f=setInterval(()=>{const u=Math.min(1,(performance.now()-t)/ms);a.volume=Math.max(0,Math.min(1,f+(to-f)*u));if(u>=1){clearInterval(a._f);done&&done()}},30);a._v=to}
+  duck(k,ms){const a=this.cur;if(!a)return;const v=a._v;this.fade(a,v*k,220);setTimeout(()=>{if(this.cur===a)this.fade(a,v,700)},ms)}
+  time(n){const a=this.m[n];return a&&!a.paused&&a.currentTime>0?a.currentTime:null}
+  sfx(n,o={}){if(!this.ready||this.off)return;let L=this.b[n];if(!L)return;const now=this.ctx.currentTime;this._l=this._l||{};if(now-(this._l[n]||0)<(n==='boom'||n==='win'?0:.045))return;this._l[n]=now;const s=this.ctx.createBufferSource();s.buffer=Array.isArray(L)?L[(n==='join'?(o.n||0):(Math.random()*99|0))%L.length]:L;s.playbackRate.value=(o.r||1)*(n==='join'||n==='win'||n==='go'||n==='tick'?1:.94+Math.random()*.12);const g=this.ctx.createGain();g.gain.value=o.v??.5;s.connect(g);g.connect(this.out);s.start()}
+  async off0(d,fn){const c=new OfflineAudioContext(2,Math.ceil(SR*d),SR);fn(c);return c.startRendering()}
+  async make(){const nz=(c,d,seed=1)=>{const b=c.createBuffer(1,SR*d,SR),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;return s};
+    const env=(c,g,t,a,p,d)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
+    const bell=(c,f,t,v,d=1.6,pan=0)=>{const P=c.createStereoPanner();P.pan.value=pan;P.connect(c.destination);[[1,1,1],[2.0,.32,.6],[3.01,.16,.42],[4.17,.14,.28],[6.3,.06,.16]].forEach(([k,a,q])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f*k;env(c,g,t,.003,v*a,d*q);o.connect(g);g.connect(P);o.start(t);o.stop(t+d+.1)})};
+    const hit=(c,o)=>{const s=nz(c,o.d+.1),f=c.createBiquadFilter(),g=c.createGain();f.type=o.ty||'lowpass';f.frequency.setValueAtTime(o.f,o.t||0);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,(o.t||0)+o.d);f.Q.value=o.q||.7;env(c,g,o.t||0,o.a||.002,o.v,o.d);s.connect(f);f.connect(g);g.connect(c.destination);s.start(o.t||0)};
+    const thump=(c,o)=>{const s=c.createOscillator(),g=c.createGain();s.frequency.setValueAtTime(o.f,o.t||0);s.frequency.exponentialRampToValueAtTime(o.f2,(o.t||0)+o.d*.7);env(c,g,o.t||0,.003,o.v,o.d);s.connect(g);g.connect(c.destination);s.start(o.t||0);s.stop((o.t||0)+o.d+.1)};
+    const D=[587.33,659.26,739.99,880,987.77,1174.66];this.b.join=await Promise.all(D.map((f,i)=>this.off0(2,c=>{bell(c,f,0,.34,1.7,(i%3-1)*.4);bell(c,f*1.5,.09,.16,1.2,(i%2?.4:-.4))})));
+    this.b.snow=await Promise.all([0,1,2].map(i=>this.off0(.5,c=>{hit(c,{f:1500+i*300,f2:380,d:.17,v:.75,q:.6});thump(c,{f:180+i*14,f2:90,d:.10,v:.40})})));
+    this.b.ice=await Promise.all([0,1,2].map(i=>this.off0(1.1,c=>{hit(c,{ty:'highpass',f:3400,d:.07,v:.30});[2093,2637,3136,3520].forEach((f,k)=>bell(c,f*(1+i*.06),k*.022+Math.random()*.02,.12,.55,Math.random()*1.4-.7))})));
+    this.b.stone=await Promise.all([0,1,2].map(i=>this.off0(.7,c=>{hit(c,{f:900+i*160,f2:150,d:.24,v:.9});thump(c,{f:130+i*10,f2:52,d:.22,v:.85});hit(c,{ty:'bandpass',f:2100,q:1.6,d:.05,v:.35,t:.012})})));
+    this.b.thud=await this.off0(.6,c=>{thump(c,{f:120,f2:46,d:.26,v:.95});hit(c,{f:500,f2:120,d:.18,v:.5})});
+    this.b.crumble=await this.off0(1.9,c=>{for(let i=0;i<16;i++){const t=Math.random()*1.1;hit(c,{t,f:500+Math.random()*900,f2:140,d:.2+Math.random()*.25,v:.32*(1-t*.5)});thump(c,{t,f:90+Math.random()*70,f2:45,d:.2,v:.30})}});
+    this.b.boom=await this.off0(1.9,c=>{thump(c,{f:92,f2:34,d:1.15,v:.95});hit(c,{f:700,f2:80,d:.65,v:.62});for(let i=0;i<7;i++)hit(c,{t:.05+Math.random()*.5,f:900+Math.random()*900,f2:200,d:.2,v:.20})});
+    this.b.tick=await this.off0(.9,c=>{bell(c,880,0,.5,.7)});this.b.go=await this.off0(1.8,c=>{bell(c,1174.66,0,.4,1.4);bell(c,1479.98,.05,.3,1.3);bell(c,1760,.10,.28,1.3)});
+    this.b.win=await this.off0(4.2,c=>{[587.33,739.99,880,1174.66,1479.98,1760,2349.32].forEach((f,i)=>bell(c,f,i*.085,.26,2.8,(i%3-1)*.5));[293.66,440,587.33].forEach(f=>bell(c,f,.62,.22,3.2))})}
+}

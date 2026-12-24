@@ -1,0 +1,37 @@
+// 휴대폰 화면 문구. 한국어와 영어를 화면 위에서 고른다. 이름 n은 이미 안전하게 바꾼 글자다
+const N=n=>Number(n||0).toLocaleString('en-US'),B=n=>N(n)+(+n===1?' brick':' bricks'),O=n=>N(n)+(n%100>10&&n%100<14?'th':({1:'st',2:'nd',3:'rd'})[n%10]||'th');
+export const LANG={
+ko:{name:'한국어',title:'기쁘다 구주 오셨네 · 베다니 성탄 전야',logo:'a/logo.webp?v=81787072',alt:'기쁘다 구주 오셨네',
+  unit:()=>'장',h1:'지금 1등',tip:'벽돌이 딱 겹칠 때 화면을 누르세요',snd:'소리 켜고 끄기',lang:'언어 고르기',
+  jh:'한 글자씩 쌓는 성탄 찬양',jl:'움직이는 벽돌이 <b>딱 겹칠 때</b> 누르면 됩니다.',ph:'이름을 적어 주세요',go:'시작하기',wait:'들어가는 중',back:'돌아가기',aria:'이름',
+  fine:d=>(d?'이름을 적으면 추첨 번호를 받습니다. ':'')+'이름과 기록은 본당 화면에 보이고, 행사 사흘 뒤 모두 지워집니다.',
+  jh2:'누가 쌓을까요',jl2:'기록은 이름마다 따로 남습니다.',ph2:'새 이름을 적어 주세요',cnt:n=>N(n)+'장',eight:'한 휴대폰에 여덟 분까지 할 수 있습니다',
+  miss:'괜찮아요, 한 번 더',pb:'내 기록을 넘었습니다',top:'지금 1등입니다',per:k=>k>=3?`딱! ${k}번`:'딱!',verse:v=>`${v}절을 다 쌓았습니다`,
+  left:s=>`마지막 ${s}초`,mr:n=>n+' 님',now:'이번 기록',retry:'다시 해 보세요',newb:'새 기록입니다',first:'첫 기록입니다',best:n=>`내 최고 기록은 ${N(n)}장`,
+  up:'기록을 올리는 중입니다',r1:'<b>오늘 최고 기록</b>입니다. 본당 화면을 보세요',r1b:'지금 <b>1등</b>입니다',rk:(r,l)=>`지금 <b>${r}등</b>${l?`, 1등은 ${l[0]} ${N(l[1])}장`:''}`,rise:(a,b)=>`${N(a)}장에서 <b>${N(b)}장</b>으로 올랐습니다`,sum:n=>`다 함께 쌓은 찬양 <b>${N(n)}장</b>`,
+  mine:(b,l)=>`내 최고 기록 <b>${N(b)}장</b>${l?`, 1등은 ${l[0]} ${N(l[1])}장`:''}`,house:'본당 화면 마을에 우리 집 불이 켜졌습니다',
+  soon:'잠시 뒤 결과를 봅니다',last:s=>`마지막 한 번 더 (${s}초)`,again:'다시 쌓기',play:'쌓기 시작',who:'다른 분이 하기',no:'추첨 번호',
+  look:'본당 화면을 봐 주세요',joy:'별이 내려옵니다',top0:'가장 높이 쌓은 분',topn:(n,k)=>`${n} 님, ${N(k)}장`,
+  dsoon:'곧 번호를 추첨합니다',dh:'번호가 돌아갑니다',dl:'본당 화면 숫자와 맞춰 보세요',din:'아직 남아 있습니다',dout:'이번에는 지나갔습니다',dhit:'번호가 맞았습니다',dw:n=>`별이 ${n} 님 집에<br>머물렀습니다`,dn:'다음 추첨을 기다려 주세요',
+  wa:'별이 우리 집에 머물렀습니다',ws:'앞으로 나와<br>이 화면을 보여 주세요',san:'<small>님</small>',
+  fh:'임마누엘',fb:'하나님이 우리와<br>함께 계시다',fc:'마태복음 1:23',fd:'이제 휴대폰을 잠시 내려놓아 주세요',fw:n=>`별이 우리 집에 머물렀습니다 · ${n} 님`,
+  fresh:'여기서부터 새 기록입니다',beat:(n,k)=>`${n} 님이 ${N(k)}장으로<br>앞섰습니다`,out:'이름을 다시 적어 주세요',full:'자리가 모두 찼습니다. 안내 위원에게 말씀해 주세요.',bad:'다른 이름으로 적어 주세요',net:'다시 연결하는 중',prac:'연습 방',
+  c1:'1등 ',cm:n=>` 외 ${n}`,cb:n=>`내 최고 ${N(n)}장`},
+en:{name:'English',title:'Joy to the World · Bethany Christmas Eve',logo:'a/logo_en.webp?v=81787072',alt:'Joy to the world, the Lord is come',
+  unit:n=>n===1?'brick':'bricks',h1:'1st place',tip:'Tap when the bricks line up',snd:'Sound on or off',lang:'Choose a language',
+  jh:'Stack a Christmas carol',jl:'Tap when the moving brick <b>lines up</b>.',ph:'Your name',go:'Start',wait:'Joining…',back:'Back',aria:'Your name',
+  fine:d=>(d?'Your name gets you a number for the drawing. ':'')+'Names and scores show on the big screen and are deleted three days after tonight.',
+  jh2:'Who’s next?',jl2:'Each name keeps its own score.',ph2:'Add a new name',cnt:n=>N(n),eight:'Up to 8 names on one phone',
+  miss:'That’s okay, try again',pb:'New personal best!',top:'You’re in 1st place!',per:k=>k>=3?`Perfect ×${k}`:'Perfect!',verse:v=>`Verse ${v} complete!`,
+  left:s=>`${s} sec left`,mr:n=>n,now:'This round',retry:'Give it another try',newb:'New personal best!',first:'Your first score!',best:n=>`Your best is ${B(n)}`,
+  up:'Saving your score…',r1:'<b>Highest tower tonight!</b> Look at the big screen',r1b:'You’re in <b>1st place</b>',rk:(r,l)=>`You’re in <b>${O(r)} place</b>${l?`. 1st is ${l[0]}, ${N(l[1])}`:''}`,rise:(a,b)=>`Up from ${N(a)} to <b>${B(b)}</b>`,sum:n=>`<b>${B(n)}</b> stacked together`,
+  mine:(b,l)=>`Your best is <b>${B(b)}</b>${l?`. 1st is ${l[0]}, ${N(l[1])}`:''}`,house:'Your house just lit up on the big screen',
+  soon:'Results are coming up',last:s=>`One last try (${s}s)`,again:'Play again',play:'Start stacking',who:'Someone else’s turn',no:'Drawing number',
+  look:'Please watch the big screen',joy:'The star is coming down',top0:'Highest tower',topn:(n,k)=>`${n}, ${B(k)}`,
+  dsoon:'The drawing is next. Your number:',dh:'The numbers are spinning',dl:'Match them with the big screen',din:'You’re still in!',dout:'Not this time',dhit:'It’s a match!',dw:n=>`The star stopped at<br>${n}’s house`,dn:'Please wait for the next drawing',
+  wa:'The star stopped at your house!',ws:'Come to the front<br>and show this screen',san:'',
+  fh:'Immanuel',fb:'God with us',fc:'Matthew 1:23',fd:'Please put your phone away for now',fw:n=>`The star stopped at your house · ${n}`,
+  fresh:'Scores start over here',beat:(n,k)=>`${n} took the lead<br>with ${B(k)}`,out:'Please enter your name again',full:'All spots are taken. Please ask an usher.',bad:'Please use a different name',net:'Reconnecting…',prac:'Practice',
+  c1:'1st ',cm:n=>` +${n}`,cb:n=>`My best ${N(n)}`}};
+// 화면에 작게 뜨는 이름표용. 긴 영어 이름은 "Christopher K."처럼 줄인다
+export const short=(s,ko=7,en=12)=>{s=String(s);if(/[가-힣]/.test(s))return s.length>ko?s.slice(0,ko-1)+'…':s;if(s.length<=en)return s;const p=s.split(' '),a=p.length>1?`${p[0]} ${p[p.length-1][0]}.`:s;return a.length<=en+2?a:a.slice(0,en-1)+'…'};
