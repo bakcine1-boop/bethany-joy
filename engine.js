@@ -1,5 +1,5 @@
 // 확인용: 행사 날 서버가 하는 일을 이 브라우저 안에서 대신한다. 규칙은 room.js 그대로 쓴다.
-import {RoomCore} from './room.js?v=81787072';
+import {RoomCore} from './room.js?v=726d2680';
 export function engine(){
   const S=new Set(),mem=new Map();
   const host={now:()=>Date.now(),send:(w,s)=>{w.rx&&setTimeout(()=>w.rx(s),0)},sockets:t=>[...S].filter(w=>w.a&&w.a.role===t),attach:(w,a)=>{w.a=a},att:w=>w.a,get:async k=>mem.get(k),put:async(k,v)=>{mem.set(k,v)},list:async p=>[...mem].filter(([k])=>k.startsWith(p)).map(x=>x[1]),clear:async()=>mem.clear(),touch(){}};

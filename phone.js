@@ -1,4 +1,4 @@
-import {Tower,C} from './tower.js?v=81787072';import {Bell} from './bell.js?v=81787072';import {at,ends,notes,HARM,VERSE} from './song.js?v=81787072';import {LANG,short} from './lang.js?v=81787072';
+import {Tower,C} from './tower.js?v=726d2680';import {Bell} from './bell.js?v=726d2680';import {at,ends,notes,HARM,VERSE} from './song.js?v=726d2680';import {LANG,short} from './lang.js?v=726d2680';
 const $=s=>document.querySelector(s),q=new URLSearchParams(location.search),DEMO=!!window.BW_DEMO,ROOM=q.get('r')==='practice'?'practice':'live',KEY='bethany-praise-'+(DEMO?'demo':ROOM);
 const LS={get(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}},set(o){try{localStorage.setItem(KEY,JSON.stringify(Object.assign(LS.get(),o)))}catch(e){}},clear(){try{const m=LS.get(),o=m.tk?{tk:m.tk,gen:m.gen}:m.old;localStorage.setItem(KEY,JSON.stringify({...(m.mute?{mute:1}:{}),...(m.lang?{lang:m.lang}:{}),...(o?{old:o}:{})}))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -42,8 +42,8 @@ const top1=()=>{const L=ph.lead;return !!(run&&run.n&&L&&(run.n>L[1]||(L[0]===ru
 function hud(){if(!run)return;$('#h1').classList.toggle('on',top1());const n=run.n,e=$('#hn');if(e.textContent!==String(n)){e.textContent=n;e.classList.toggle('g',run.best>0&&n>run.best);if(n&&e.animate)e.animate([{transform:'scale(1.22)'},{transform:'none'}],{duration:170,easing:'ease-out'})}$('#hu').textContent=W.unit(n);
   const a=at(n+1,lang);let h='',o=0;a.P.forEach((p,i)=>{if(!p.g){h+=(o?'</i> ':'')+'<i>';o=1}h+=`<span${i<a.i?' class="d"':i===a.i?' class="n"':''}>${p.t}</span>`});$('#ly').innerHTML=h+'</i>'}
 const CB={brick(n,per,st,e){if(!run)return;run.n=n;run.taps++;bell.thud(per?.42:.5);bell.note(notes(n),per,HARM);buzz(per?14:8);send({t:'k',i:run.i,n,p:per?1:0});if(n>=2)tip('');
-    if(per){const p=T.top();T.pop(W.per(st),{z:(lang==='en'?20:22)+Math.min(st,6)*2.4,x:T.ox+(p.x+p.w)*T.k+26})}
-    if(e){const a=at(n,lang),v=n%VERSE===0;T.pop(v?W.verse(a.v+1):a.s,{z:Math.min(36,T.gw*.088),x:T.W/2,h:T.H*.335,l:v?2.1:1.35});v?bell.verse():bell.line();buzz([12,40,18])}
+    const lh=Math.max(T.H*.335,T.hudH+46);if(per&&!(e&&Math.abs(T.yOf(n)+T.camGoal()-T.cam-T.S*2.1-lh)<56)){const p=T.top();T.pop(W.per(st),{z:(lang==='en'?20:22)+Math.min(st,6)*2.4,x:T.ox+(p.x+p.w)*T.k+26})}
+    if(e){const a=at(n,lang),v=n%VERSE===0;T.pop(v?W.verse(a.v+1):a.s,{z:Math.min(36,T.gw*.088),x:T.W/2,h:lh,l:v?2.1:1.35});v?bell.verse():bell.line();buzz([12,40,18])}
     if(run.best>0&&n===run.best+1){setTimeout(()=>{if(run&&run.n>=n)toast(W.pb,1200)},e?700:80)}hud()},
   miss(){bell.miss();buzz(30);toast(W.miss,1000)},
   pass(l,n){if(!run||run.n<2)return;const t=l.find(x=>x[1]===0);if(t&&ph.p==='lobby')setTimeout(()=>{const L=ph.lead;if(run&&(!L||L[0]===run.name||run.n>L[1]))toast(W.top,1700)},260)},
@@ -109,6 +109,6 @@ let wantGo=0;
 /* ---- 시작 ---- */
 const pic=s=>new Promise((r,j)=>{const i=new Image();i.onload=()=>(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(()=>r(i));i.onerror=()=>j(new Error(s));i.src=A(s)});
 if(LS.get().mute){bell.off=true;$('#snd').classList.add('off')}words();
-(async()=>{const [vil,lb,cl]=await Promise.all(['a/vil.webp?v=81787072','a/lb.webp?v=81787072','a/cl.webp?v=81787072'].map(pic));T=new Tower($('#cv'),{vil,lb,cl},CB);T.W=0;T.lang=lang;size();try{await Promise.race([Promise.all([document.fonts.load('800 30px SE','기쁘다 Joy'),document.fonts.load('700 20px SU','가나다 abc')]),new Promise(r=>setTimeout(r,1500))])}catch(e){}T.gl.clear();
+(async()=>{const [vil,lb,cl]=await Promise.all(['a/vil.webp?v=726d2680','a/lb.webp?v=726d2680','a/cl.webp?v=726d2680'].map(pic));T=new Tower($('#cv'),{vil,lb,cl},CB);T.W=0;T.lang=lang;size();try{await Promise.race([Promise.all([document.fonts.load('800 30px SE','기쁘다 Joy'),document.fonts.load('700 20px SU','가나다 abc')]),new Promise(r=>setTimeout(r,1500))])}catch(e){}T.gl.clear();
   // 느린 휴대폰은 화면을 조금 거칠게 그려 움직임을 지킨다
   let lt=0,av=16,nf=0,q0=0,a0=0;const loop=()=>{const n=performance.now(),d=n-lt;lt=n;if(d<120&&q0>=0){av+=(d-av)*.05;if(++nf>80){if(!q0&&av>23&&T.d>1.15){q0=T.d;a0=av;T.size(T.W,T.H,Math.max(1.1,T.d*.68));lift();nf=0}else if(q0){if(av>a0*.86){T.size(T.W,T.H,q0);lift()}q0=-1}}}T.frame();(window.BW_TICK||requestAnimationFrame)(loop)};loop();window.__T=T;window.__p={start,bell,get ph(){return ph},get me(){return me},get view(){return view},get lang(){return lang}};connect()})();

@@ -1,7 +1,7 @@
 // 휴대폰 화면 문구. 한국어와 영어를 화면 위에서 고른다. 이름 n은 이미 안전하게 바꾼 글자다
 const N=n=>Number(n||0).toLocaleString('en-US'),B=n=>N(n)+(+n===1?' brick':' bricks'),O=n=>N(n)+(n%100>10&&n%100<14?'th':({1:'st',2:'nd',3:'rd'})[n%10]||'th');
 export const LANG={
-ko:{name:'한국어',title:'기쁘다 구주 오셨네 · 베다니 성탄 전야',logo:'a/logo.webp?v=81787072',alt:'기쁘다 구주 오셨네',
+ko:{name:'한국어',title:'기쁘다 구주 오셨네 · 베다니 성탄 전야',logo:'a/logo.webp?v=726d2680',alt:'기쁘다 구주 오셨네',
   unit:()=>'장',h1:'지금 1등',tip:'벽돌이 딱 겹칠 때 화면을 누르세요',snd:'소리 켜고 끄기',lang:'언어 고르기',
   jh:'한 글자씩 쌓는 성탄 찬양',jl:'움직이는 벽돌이 <b>딱 겹칠 때</b> 누르면 됩니다.',ph:'이름을 적어 주세요',go:'시작하기',wait:'들어가는 중',back:'돌아가기',aria:'이름',
   fine:d=>(d?'이름을 적으면 추첨 번호를 받습니다. ':'')+'이름과 기록은 본당 화면에 보이고, 행사 사흘 뒤 모두 지워집니다.',
@@ -17,7 +17,7 @@ ko:{name:'한국어',title:'기쁘다 구주 오셨네 · 베다니 성탄 전�
   fh:'임마누엘',fb:'하나님이 우리와<br>함께 계시다',fc:'마태복음 1:23',fd:'이제 휴대폰을 잠시 내려놓아 주세요',fw:n=>`별이 우리 집에 머물렀습니다 · ${n} 님`,
   fresh:'여기서부터 새 기록입니다',beat:(n,k)=>`${n} 님이 ${N(k)}장으로<br>앞섰습니다`,out:'이름을 다시 적어 주세요',full:'자리가 모두 찼습니다. 안내 위원에게 말씀해 주세요.',bad:'다른 이름으로 적어 주세요',net:'다시 연결하는 중',prac:'연습 방',
   c1:'1등 ',cm:n=>` 외 ${n}`,cb:n=>`내 최고 ${N(n)}장`},
-en:{name:'English',title:'Joy to the World · Bethany Christmas Eve',logo:'a/logo_en.webp?v=81787072',alt:'Joy to the world, the Lord is come',
+en:{name:'English',title:'Joy to the World · Bethany Christmas Eve',logo:'a/logo_en.webp?v=726d2680',alt:'Joy to the world, the Lord is come',
   unit:n=>n===1?'brick':'bricks',h1:'1st place',tip:'Tap when the bricks line up',snd:'Sound on or off',lang:'Choose a language',
   jh:'Stack a Christmas carol',jl:'Tap when the moving brick <b>lines up</b>.',ph:'Your name',go:'Start',wait:'Joining…',back:'Back',aria:'Your name',
   fine:d=>(d?'Your name gets you a number for the drawing. ':'')+'Names and scores show on the big screen and are deleted three days after tonight.',
