@@ -6,7 +6,7 @@ const NM={joy:'별이 내려옵니다',best:'가장 높이 쌓은 분',draw:'번
 // 다음에 할 일: 기록이 없으면 시상을, 뽑을 이름이 없으면 추첨을 지나간다
 const nextOf=()=>{const p=st.p,d=st.set.draw&&st.pool;return p==='lobby'?'joy':p==='final'?'home':p==='draw'?(d?'more':'final'):p==='joy'&&st.set.rank&&st.top.length?'best':d?'draw':'final'};
 // 본당 화면 아래에 확인용이라는 것과 가상 손님 수를 늘 적어 둔다
-const badge=()=>{try{const e=fs.contentDocument.querySelector('#prac');if(!e)return;e.style.display='block';e.style.fontSize='28px';e.textContent=st.bots?`확인용 화면 · 가상 손님 ${st.bots}명`:st.p==='lobby'?'확인용 화면 · 행사 날은 진행 안내 PDF로 엽니다':'확인용 화면'}catch(e){}};
+const badge=()=>{try{const e=fs.contentDocument.querySelector('#prac');if(!e)return;e.style.display='block';e.style.fontSize='28px';e.textContent=st.bots?`확인용 화면 · 가상 손님 ${st.bots}명`:st.p==='lobby'?'확인용 화면 · 본당에서는 방송실 주소로 엽니다':'확인용 화면'}catch(e){}};
 // 본당 화면의 QR은 성도 화면만 연다. 주소에는 방 이름만 있고 진행자 열쇠는 없다
 const qr=()=>{try{const d=fs.contentDocument,g=d.querySelector('#qr'),a=d.querySelector('#adr');if(E.room){const c=document.createElement('canvas'),b=/^https?:/.test(location.protocol)?location.href.split(/[?#]/)[0].replace(/[^/]*$/,''):PUB;c.width=c.height=1240;c.dataset.q=2;drawQR(c,b+'phone?r='+E.room);g.src=c.toDataURL('image/png');a.textContent='확인용 QR입니다'}else{g.style.opacity=.1;a.textContent='온라인일 때 QR이 나옵니다'}}catch(e){}};
 // 휴대폰 폭에서는 설명을 짧게 줄여 아래 줄이 들썩이지 않게 한다
