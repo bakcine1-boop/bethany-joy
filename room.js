@@ -94,7 +94,7 @@ export class RoomCore{
   bind(ws,p){this.h.attach(ws,{role:'phone',no:p.no});if(!this.conn.has(p.no))this.conn.set(p.no,new Set());this.conn.get(p.no).add(ws);this.h.send(ws,JSON.stringify({t:'me',no:p.no,tk:p.tk,name:p.name,fam:p.fam,s:this.scores(p),nb:this.nums(p),gen:this.gen}));this.h.send(ws,JSON.stringify(this.phoneState(p.no)))}
   rebind(ws,a){if(a&&a.role==='phone'&&a.no){if(!this.conn.has(a.no))this.conn.set(a.no,new Set());this.conn.get(a.no).add(ws)}}
   close(ws){const a=this.h.att(ws);if(a&&a.no){const c=this.conn.get(a.no);if(c){c.delete(ws);if(!c.size)this.conn.delete(a.no)}}this.pokeRemote()}
-  message(ws,raw){if(typeof raw!=='string'||raw.length>900)return;let m;try{m=JSON.parse(raw)}catch(e){return}if(!m||typeof m!=='object')return;const a=this.h.att(ws)||{};if(a.role==='phone')return this.phone(ws,a,m);if(a.role==='remote')return this.remote(ws,m)}
+  message(ws,raw){if(typeof raw!=='string'||raw.length>900)return;let m;try{m=JSON.parse(raw)}catch(e){return}if(!m||typeof m!=='object')return;const a=this.h.att(ws)||{};if(a.role==='phone')return this.phone(ws,a,m);if(a.role==='remote'||(a.role==='stage'&&(m.c==='next'||m.c==='draw')))return this.remote(ws,m)}
   /* ---- 휴대폰 ---- */
   phone(ws,a,m){const t=m.t,now=this.now(),I=Math.max(0,Math.min(7,m.i|0));
     if(t==='j'){const name=cleanName(m.name);if(!name)return this.h.send(ws,'{"t":"er","c":"name"}');const fam=[...new Set((Array.isArray(m.fam)?m.fam:[]).map(x=>cleanName(x)))].filter(x=>x&&x!==name).slice(0,7);if([name,...fam].some(bad))return this.h.send(ws,'{"t":"er","c":"bad"}');
@@ -176,7 +176,7 @@ export class RoomCore{
   choose(pool){return pool[rnd(pool.length)]}
   digits(){const q=this.pending;return q?String(q.num).padStart(3,'0').slice(0,q.ci):''}
   draw(){const now=this.now();if(now<this.busyUntil)return;const pool=this.pool();
-    if(!pool.length)return this.toRemote({t:'er',c:'nopool'});
-    const w={...this.choose(pool),k:this.winners.length+1},{T,cut}=DRAW[this.winners.some(x=>!x.void)?1:0];this.winners.push(w);const was=this.phase;this.phase='draw';this.at=now;this.closeAt=0;this.pending={k:w.k,num:w.num,at:now,cut,ci:0,until:now+T+500};this.busyUntil=now+T+2500;this.save();
+    if(!pool.length){this.toStage({t:'er',c:'nopool'});return this.toRemote({t:'er',c:'nopool'})}
+    const w={...this.choose(pool),k:this.winners.length+1},{T,cut}=DRAW[this.winners.some(x=>!x.void)?1:0];this.winners.push(w);const was=this.phase;if(this.bots&&was!=='draw')this.keepBots();if(was==='lobby')for(const q of this.players.values())if(q._run)this.keep(q);this.phase='draw';this.at=now;this.closeAt=0;this.pending={k:w.k,num:w.num,at:now,cut,ci:0,until:now+T+500};this.busyUntil=now+T+2500;this.save();
     this.toStage({t:'draw',k:w.k,no:w.no,name:w.name,num:w.num,home:w.home,T,cut,n:this.winners.filter(x=>!x.void).length,pool:pool.length,pl:pool.map(x=>[x.no,x.num,x.name])});if(was==='lobby')this.tellAll();this.toPhones({t:'dr',T});this.toRemote(this.remoteState());this.run()}
 }

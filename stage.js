@@ -1,4 +1,4 @@
-import {drawQR} from './qr.js?v=726d2680';import {Snd} from './snd.js?v=726d2680';import {at,ends} from './song.js?v=726d2680';import {short} from './lang.js?v=726d2680';
+import {drawQR} from './qr.js?v=d8fc186a';import {Snd} from './snd.js?v=d8fc186a';import {at,ends} from './song.js?v=d8fc186a';import {short} from './lang.js?v=d8fc186a';
 const $=s=>document.querySelector(s),q=new URLSearchParams(location.search),hs=new URLSearchParams(location.hash.slice(1));
 const ROOM=q.get('r')==='practice'?'practice':'live',DEMO=!!window.BW_DEMO,EMB=DEMO&&parent!==window,KEY=hs.get('k')||(DEMO?'demo':''),A=p=>(window.BWA||{})[p]||p;
 const now=()=>performance.now(),lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,oc=t=>1-Math.pow(1-t,3),R=Math.random,pick=a=>a[(R()*a.length)|0];
@@ -132,7 +132,7 @@ function lead(){const a=TOP();if(S.p!=='lobby')return;if(!a){LK='';LN=null;retur
   if(t>=rnAt||LK!==NK)right('lead',nw);else if(rk==='lead')right('sum')}
 // 아랫줄: 다 함께 쌓은 장수, 2등, 3등
 function line3(step,glow){const e=$('#r3');if(S.close){if(!LN)return txt('r3',null);clearTimeout(T.r3);e.className='sm ink sw g';e.innerHTML=`지금 1등 <b>${esc(short(LN[1],8,14))}</b> <b class="n">${num(LN[2])}</b>장`;if(glow)GL(e);return}
-  if(S.p!=='lobby'||rk!=='lead')return txt('r3',null);const N=S.top.length>2?3:S.top.length;if(step)r3i++;if(r3i>=N)r3i=0;const x=S.top[r3i],h=r3i?`${r3i+1}등 ${esc(short(x[1],8,14))} <b class="n">${num(x[2])}</b>장`:`다 함께 쌓은 찬양 <b class="n">${num(S.tot)}</b>장`;
+  if(S.p!=='lobby'||rk!=='lead')return txt('r3',null);const K=S.top.length>2?3:S.top.length,N=K+(S.set.draw?1:0);if(step)r3i++;if(r3i>=N)r3i=0;const x=S.top[r3i],h=r3i===K?'이름을 적으면 추첨 번호를 받습니다':r3i?`${r3i+1}등 ${esc(short(x[1],8,14))} <b class="n">${num(x[2])}</b>장`:`다 함께 쌓은 찬양 <b class="n">${num(S.tot)}</b>장`;
   if(step&&N>1)txt('r3',h);else if(now()>(line3.t||0)){clearTimeout(T.r3);e.className='sm ink sw';if(e.innerHTML!==h)e.innerHTML=h}if(step&&N>1)line3.t=now()+400}
 function cnt(){if(S.p!=='lobby')return;if(S.close)return rt();if(now()<rnAt)return;const D=DK();if(D[0]==='lead'&&!LN)return lead();right(D.includes(rk)?rk:D[0])}
 function roll(){clearTimeout(ct);if(S.p!=='lobby')return;if(S.close)return rt();if(now()>=rnAt){const D=DK();if(D[0]==='lead'){if(rk!=='lead')cnt();else line3(1)}else right(D[(D.indexOf(rk)+1)%D.length])}ct=setTimeout(roll,rk==='lead'?5600:8000)}
@@ -204,18 +204,32 @@ function on(m){const t=m.t;if(m.homes!=null){S.homes=m.homes;S.persons=m.persons
     if(m.n){label(`${short(m.name,9,16)} ${num(m.n)}장`,h[1],topY(h,m.n)-16,{world:1,l:3.4,up:26,s:36,gold:S.set.rank&&S.top.slice(0,3).some(x=>x[0]===m.no&&x[1]===m.name&&m.n>=x[2])?1:0,top:m.first&&S.set.rank&&!S.close?372:0})}
     if(m.first&&S.set.rank&&!S.close){snd.sfx('win',{v:.36});const [x,y]=w2s(h[1],topY(h,m.n));dust(x,y,'gold',46,1.4);NK=m.no+'/'+m.name;rnAt=now()+6200;lead();if(LK===NK)right('sum');news('새로운 최고 기록'+em('New high score'),`{${m.name}} ${num(m.n)}장`,{size:Math.min(140,Math.round(1230/(wide(m.name)+2.7))),w:600},6000);clearTimeout(rct);rct=setTimeout(()=>{if(S.p!=='lobby'||S.close)return;rnAt=0;if(LN)right('lead',1);else cnt()},6300)}else if(TOP())lead();else cnt();return}
   if(t==='close'){S.close=now()+m.left;rt.s=-1;cnt();clearTimeout(ct);snd.music('g3',{loop:1,v:.58});news('마지막 1분입니다'+em('One minute left'),'지금 쌓아 주세요',{size:132,w:600},6500);return}
-  if(t==='draw'){ff(m.name);S.winners=S.winners.filter(w=>w.k!==m.k);TW.clear();GB.clear();return draw(m)}
+  if(t==='draw'){S.busy=now()+m.T+2500;ff(m.name);S.winners=S.winners.filter(w=>w.k!==m.k);TW.clear();GB.clear();return draw(m)}
+  if(t==='er'){if(m.c==='nopool')tell('추첨할 이름이 없습니다');return}
   if(t==='void'){S.winners=S.winners.filter(w=>w.k!==m.k);return}
   if(t==='set'){S.set=m.set;snd.mute(!m.set.sound);golds();if(S.p==='lobby'){if(TOP())lead();else{LK='';LN=null;if(S.close)line3();cnt()}}return}}
 let ws,rt0=0;function net(){if(!KEY){$('#go b').textContent='진행자용 주소로 열어 주세요';$('#go span').textContent='주소 끝에 열쇠가 붙어 있어야 화면이 연결됩니다';return}ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws?r=${ROOM}&role=stage&k=${encodeURIComponent(KEY)}`);ws.onopen=()=>{rt0=0;$('#net').classList.remove('on')};ws.onmessage=e=>{if(e.data==='pong')return;try{on(JSON.parse(e.data))}catch(x){console.error(x)}};ws.onclose=()=>{$('#net').classList.add('on');setTimeout(net,Math.min(4000,400*2**rt0++))}}
 setInterval(()=>{if(ws&&ws.readyState===1)ws.send('ping')},20000);
-/* 방송실 컴퓨터 자판: → 또는 스페이스로 다음 단계 */
-let rc;function cmd(o){const s=()=>rc.send(JSON.stringify(o));if(rc&&rc.readyState===1)return s();rc=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws?r=${ROOM}&role=remote&k=${encodeURIComponent(KEY)}`);rc.onopen=s;rc.onclose=()=>{rc=null}}
-addEventListener('keydown',e=>{if(e.repeat)return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();cmd({c:'next',from:S.p})}if(e.key==='f'||e.key==='F')fs0()});
-const fs0=()=>document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});let wl=null;const awake=async()=>{try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&snd.ready)awake()});
-function begin(){if(!KEY)return;if(!EMB){fs0();awake()}const ok=snd.unlock();$('#go').style.display='none';if(DEMO)snd.prime();ok.then(()=>{if(snd.want)snd.music(snd.want[0],snd.want[1])});if(!DEMO)snd.preload(['soft','fall','drawL','drawS','final','mid','g3','joy'])}
+/* ---------- 본당 컴퓨터에서 직접 넘기기 ---------- */
+// 마우스를 움직이면 화면 아래에 단추 줄이 나오고, 손을 떼면 사라진다. 자판도 같은 일을 한다(한글 상태에서도 되게 글쇠 자리로 읽는다)
+const cmd=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))},norank=()=>!(S.set.rank&&S.top.length),
+  NX=()=>S.p==='lobby'?(S.close?'바로 넘어가기':'마지막 1분 알리기'):S.p==='joy'&&!norank()?'가장 높이 쌓은 분 보기':S.p==='joy'||S.p==='best'?(S.set.draw?'번호 추첨하기':'마지막 화면 보기'):S.p==='draw'?'마지막 화면 보기':'',
+  drawNext=()=>!!S.set.draw&&(S.p==='best'||(S.p==='joy'&&norank()));
+const FD=()=>EMB?parent.document:document,fsOn=()=>{const d=FD();return !!(d.fullscreenElement||d.webkitFullscreenElement)},fs0=()=>{const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;try{const r=f&&f.call(e);r&&r.catch&&r.catch(()=>{})}catch(x){}},fs1=()=>{const d=FD();try{const r=(d.exitFullscreen||d.webkitExitFullscreen).call(d);r&&r.catch&&r.catch(()=>{})}catch(x){}};
+let ask='',askT=0,cmdT=-9e9,tpt=0;function tell(s,ms=4000){const e=$('#tell');clearTimeout(tpt);if(s)e.textContent=s;e.classList.toggle('on',!!s);if(s)tpt=setTimeout(()=>e.classList.remove('on'),ms)}
+// 열린 시간을 닫거나 순서를 건너뛰어 추첨할 때는 두 번 눌러야 움직인다
+function press(k){const t=now();if(!S.ready||!ws||ws.readyState!==1)return tell('서버에 연결하는 중입니다',2200);if(t-cmdT<1100||(k==='next'&&!NX()))return;if(k==='draw'&&!S.set.draw)return tell('추첨 순서가 꺼져 있습니다. 진행 리모컨의 설정에서 켤 수 있습니다');if(S.p==='draw'&&S.busy>t)return;
+  if((k==='next'?S.p==='lobby':S.p!=='draw'&&!drawNext())&&!(ask===k&&t<askT)){ask=k;askT=t+4000;if(shown())awhile(4200);return tell(k==='draw'?'한 번 더 누르면 번호 추첨을 시작합니다':S.close?'한 번 더 누르면 바로 넘어갑니다':'한 번 더 누르면 마지막 1분이 시작됩니다')}
+  ask='';cmdT=t;tell('');hide();quiet=t+900;cmd(k==='draw'?{c:'draw'}:{c:'next',from:S.p})}
+function bar(){const n=NX(),d=!!S.set.draw&&!drawNext()&&S.ready,w=S.p==='draw'&&S.busy>now(),a=$('#o1'),b=$('#o2');a.hidden=!n;b.hidden=!d;a.disabled=b.disabled=w;$('#o1 span').textContent=n;$('#o2 span').textContent=S.p==='draw'?(w?'번호가 돌아가는 중':'한 번 더 추첨하기'):'번호 추첨하기';$('#o3 span').textContent=fsOn()?'전체화면 끝내기':'전체화면';document.body.classList.toggle('emb',EMB&&!fsOn())}
+$('#o1').onclick=()=>press('next');$('#o2').onclick=()=>press('draw');$('#o3').onclick=()=>fsOn()?fs1():fs0();
+addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.code||e.key,go=k==='ArrowRight'||k==='PageDown'||k==='Space';if(!EMB&&$('#go').style.display!=='none'){if(go||k==='Enter'||k==='KeyF'){e.preventDefault();begin()}return}if(go){e.preventDefault();press('next')}else if(k==='KeyD')press('draw');else if(k==='KeyF')fsOn()?fs1():fs0()});
+let wl=null;const awake=async()=>{try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&snd.ready)awake()});
+function begin(){if(!KEY)return;cmdT=now();if(!EMB){fs0();awake()}const ok=snd.unlock();$('#go').style.display='none';if(DEMO)snd.prime();ok.then(()=>{if(snd.want)snd.music(snd.want[0],snd.want[1])});if(!DEMO)snd.preload(['soft','fall','drawL','drawS','final','mid','g3','joy'])}
 $('#go').addEventListener('click',begin);window.__begin=begin;window.__snd=snd;if(EMB)$('#go').style.display='none';
-let mt;addEventListener('mousemove',()=>{document.body.classList.add('show');clearTimeout(mt);mt=setTimeout(()=>document.body.classList.remove('show'),1800)});
+// 누르고 나면 곧바로 사라져 본당 화면을 가리지 않는다. 책상이 울려 마우스가 조금 밀린 것에는 나오지 않는다
+let mt,mx=null,my=0,quiet=0;const shown=()=>document.body.classList.contains('show'),hide=()=>{clearTimeout(mt);mx=null;document.body.classList.remove('show')},awhile=(ms=2600)=>{bar();document.body.classList.add('show');clearTimeout(mt);mt=setTimeout(hide,$('#op').matches(':hover')?Math.max(ms,4200):ms)};
+window.__hint=()=>awhile(5000);addEventListener('mousemove',e=>{if(now()<quiet){mx=null;return}if(shown())return awhile();if(mx==null){mx=e.clientX;my=e.clientY;return}if(Math.hypot(e.clientX-mx,e.clientY-my)>14)awhile()});addEventListener('mouseout',e=>{if(!e.relatedTarget)hide()});for(const n of ['fullscreenchange','webkitfullscreenchange'])FD().addEventListener(n,bar);setInterval(()=>{if(shown())bar()},300);
 /* ---------- 매 프레임 ---------- */
 let lt=now(),idle=0;function loop(t){t=now();const dt=Math.min(.05,(t-lt)/1000);lt=t;
   if(S.p==='lobby'&&!sa&&!ca)star.k=lerp(star.k,.55+Math.min(.30,S.tot/9000),dt);
@@ -226,5 +240,5 @@ const TL=q.has('loop')||!!window.BW_TICK,mc=TL&&new MessageChannel();let tq=null
 // 먼저 들어온 집들이 좌우로 넓게 퍼지게 차례를 정한다. 탑이 서로 겹치지 않는다
 function spread(l){const o=[l[0]],r=l.slice(1);while(r.length){let b=0,bs=-1;const W=o.slice(-30);r.forEach((h,i)=>{let d=1e9;for(const q of W)d=Math.min(d,Math.hypot(h[1]-q[1],(h[2]-q[2])*.22));if(d>bs){bs=d;b=i}});o.push(r.splice(b,1)[0])}return o}
 (async()=>{sprites();strips();const [h,...im]=await Promise.all([window.BWH||fetch('a/houses.json').then(r=>r.json()),...['v1','v3'].map(n=>img(`a/${n}.webp`)),document.fonts.load('600 80px SE','가나다'),document.fonts.load('500 40px SU','가나다'),document.fonts.load('700 40px SU','가나다')]);HS=h;HS.houses=spread(h.houses);['v1','v3'].forEach((n,i)=>I[n]=im[i]);CUE=window.BWC||await fetch('m/cues.json').then(r=>r.json()).catch(()=>null);
-  const hi=new Image();hi.id='hi';hi.style.cssText='left:316.84px;top:511.58px;width:1010.53px;height:568.42px;opacity:0;transition:opacity 2.6s ease';hi.onload=()=>world.insertBefore(hi,$('#por'));hi.src=A('a/hi.webp?v=726d2680');
+  const hi=new Image();hi.id='hi';hi.style.cssText='left:316.84px;top:511.58px;width:1010.53px;height:568.42px;opacity:0;transition:opacity 2.6s ease';hi.onload=()=>world.insertBefore(hi,$('#por'));hi.src=A('a/hi.webp?v=d8fc186a');
   net();next(loop);window.__S=S;window.__cam=cam;window.__TW=TW})();
