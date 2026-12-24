@@ -1,4 +1,4 @@
-import {drawQR} from './qr.js?v=d8fc186a';import {Snd} from './snd.js?v=d8fc186a';import {at,ends} from './song.js?v=d8fc186a';import {short} from './lang.js?v=d8fc186a';
+import {drawQR} from './qr.js?v=1c8b0f56';import {Snd} from './snd.js?v=1c8b0f56';import {at,ends} from './song.js?v=1c8b0f56';import {short} from './lang.js?v=1c8b0f56';
 const $=s=>document.querySelector(s),q=new URLSearchParams(location.search),hs=new URLSearchParams(location.hash.slice(1));
 const ROOM=q.get('r')==='practice'?'practice':'live',DEMO=!!window.BW_DEMO,EMB=DEMO&&parent!==window,KEY=hs.get('k')||(DEMO?'demo':''),A=p=>(window.BWA||{})[p]||p;
 const now=()=>performance.now(),lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,oc=t=>1-Math.pow(1-t,3),R=Math.random,pick=a=>a[(R()*a.length)|0];
@@ -240,5 +240,5 @@ const TL=q.has('loop')||!!window.BW_TICK,mc=TL&&new MessageChannel();let tq=null
 // 먼저 들어온 집들이 좌우로 넓게 퍼지게 차례를 정한다. 탑이 서로 겹치지 않는다
 function spread(l){const o=[l[0]],r=l.slice(1);while(r.length){let b=0,bs=-1;const W=o.slice(-30);r.forEach((h,i)=>{let d=1e9;for(const q of W)d=Math.min(d,Math.hypot(h[1]-q[1],(h[2]-q[2])*.22));if(d>bs){bs=d;b=i}});o.push(r.splice(b,1)[0])}return o}
 (async()=>{sprites();strips();const [h,...im]=await Promise.all([window.BWH||fetch('a/houses.json').then(r=>r.json()),...['v1','v3'].map(n=>img(`a/${n}.webp`)),document.fonts.load('600 80px SE','가나다'),document.fonts.load('500 40px SU','가나다'),document.fonts.load('700 40px SU','가나다')]);HS=h;HS.houses=spread(h.houses);['v1','v3'].forEach((n,i)=>I[n]=im[i]);CUE=window.BWC||await fetch('m/cues.json').then(r=>r.json()).catch(()=>null);
-  const hi=new Image();hi.id='hi';hi.style.cssText='left:316.84px;top:511.58px;width:1010.53px;height:568.42px;opacity:0;transition:opacity 2.6s ease';hi.onload=()=>world.insertBefore(hi,$('#por'));hi.src=A('a/hi.webp?v=d8fc186a');
+  const hi=new Image();hi.id='hi';hi.style.cssText='left:316.84px;top:511.58px;width:1010.53px;height:568.42px;opacity:0;transition:opacity 2.6s ease';hi.onload=()=>world.insertBefore(hi,$('#por'));hi.src=A('a/hi.webp?v=1c8b0f56');
   net();next(loop);window.__S=S;window.__cam=cam;window.__TW=TW})();
