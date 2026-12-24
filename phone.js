@@ -1,4 +1,4 @@
-import {Tower,C} from './tower.js?v=1c8b0f56';import {Bell} from './bell.js?v=1c8b0f56';import {at,ends,notes,HARM,VERSE} from './song.js?v=1c8b0f56';import {LANG,short} from './lang.js?v=1c8b0f56';
+import {Tower,C} from './tower.js?v=52b90e1b';import {Bell} from './bell.js?v=52b90e1b';import {at,ends,notes,HARM,VERSE} from './song.js?v=52b90e1b';import {LANG,short} from './lang.js?v=52b90e1b';
 const $=s=>document.querySelector(s),q=new URLSearchParams(location.search),DEMO=!!window.BW_DEMO,ROOM=q.get('r')==='practice'?'practice':'live',KEY='bethany-praise-'+(DEMO?'demo':ROOM);
 const LS={get(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}},set(o){try{localStorage.setItem(KEY,JSON.stringify(Object.assign(LS.get(),o)))}catch(e){}},clear(){try{const m=LS.get(),o=m.tk?{tk:m.tk,gen:m.gen}:m.old;localStorage.setItem(KEY,JSON.stringify({...(m.mute?{mute:1}:{}),...(m.lang?{lang:m.lang}:{}),...(o?{old:o}:{})}))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -109,6 +109,6 @@ let wantGo=0;
 /* ---- 시작 ---- */
 const pic=s=>new Promise((r,j)=>{const i=new Image();i.onload=()=>(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(()=>r(i));i.onerror=()=>j(new Error(s));i.src=A(s)});
 if(LS.get().mute){bell.off=true;$('#snd').classList.add('off')}words();
-(async()=>{const [vil,lb,cl]=await Promise.all(['a/vil.webp?v=1c8b0f56','a/lb.webp?v=1c8b0f56','a/cl.webp?v=1c8b0f56'].map(pic));T=new Tower($('#cv'),{vil,lb,cl},CB);T.W=0;T.lang=lang;size();try{await Promise.race([Promise.all([document.fonts.load('800 30px SE','기쁘다 Joy'),document.fonts.load('700 20px SU','가나다 abc')]),new Promise(r=>setTimeout(r,1500))])}catch(e){}T.gl.clear();
+(async()=>{const [vil,lb,cl]=await Promise.all(['a/vil.webp?v=52b90e1b','a/lb.webp?v=52b90e1b','a/cl.webp?v=52b90e1b'].map(pic));T=new Tower($('#cv'),{vil,lb,cl},CB);T.W=0;T.lang=lang;size();try{await Promise.race([Promise.all([document.fonts.load('800 30px SE','기쁘다 Joy'),document.fonts.load('700 20px SU','가나다 abc')]),new Promise(r=>setTimeout(r,1500))])}catch(e){}T.gl.clear();
   // 느린 휴대폰은 화면을 조금 거칠게 그려 움직임을 지킨다
   let lt=0,av=16,nf=0,q0=0,a0=0;const loop=()=>{const n=performance.now(),d=n-lt;lt=n;if(d<120&&q0>=0){av+=(d-av)*.05;if(++nf>80){if(!q0&&av>23&&T.d>1.15){q0=T.d;a0=av;T.size(T.W,T.H,Math.max(1.1,T.d*.68));lift();nf=0}else if(q0){if(av>a0*.86){T.size(T.W,T.H,q0);lift()}q0=-1}}}T.frame();(window.BW_TICK||requestAnimationFrame)(loop)};loop();window.__T=T;window.__p={start,bell,get ph(){return ph},get me(){return me},get view(){return view},get lang(){return lang}};connect()})();

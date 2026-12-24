@@ -1,6 +1,6 @@
 // 찬양 쌓기. 좌우로 움직이는 벽돌을 아래 벽돌과 딱 겹칠 때 눌러 쌓는다.
 // 배경은 베다니 교회와 마을. 쌓을수록 지붕과 종탑, 구름을 지나 별 쪽으로 올라간다.
-import {at,ends,VERSE} from './song.js?v=1c8b0f56';import {LANG,short} from './lang.js?v=1c8b0f56';
+import {at,ends,VERSE} from './song.js?v=52b90e1b';import {LANG,short} from './lang.js?v=52b90e1b';
 // 오래된 아이폰에는 둥근 네모 그리기가 없다
 if(typeof CanvasRenderingContext2D!=='undefined'&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(+r||0,Math.abs(w)/2,Math.abs(h)/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this};
 const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,oc=t=>1-Math.pow(1-t,3),R=Math.random,T2=Math.PI*2;
