@@ -1,5 +1,5 @@
 // 확인용: 행사 날 서버가 하는 일을 이 브라우저 안에서 대신한다. 규칙은 room.js 그대로 쓴다.
-import {RoomCore} from './room.js?v=52b90e1b';
+import {RoomCore} from './room.js?v=b69abe99';
 // 가상 손님은 이 수를 넘지 않는다. 가족을 붙이지 않아 화면에도 10명, 10집으로 나온다
 export const GUEST=10;
 export function engine(){
